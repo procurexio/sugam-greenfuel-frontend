@@ -139,6 +139,50 @@ const BudgetAllocation: MenuItem[] = [
   }
 ]
 
+const MenuItemComponent = ({
+  item,
+  isActive,
+  collapsed,
+}: {
+  item: MenuItem;
+  isActive: boolean;
+  collapsed: boolean;
+}) => (
+  <div className="flex items-center justify-between w-full">
+    <div className="flex items-center gap-3">
+      <span
+        className={`relative ${
+          isActive
+            ? "before:absolute before:-left-4 before:top-1/2 before:-translate-y-1/2 before:h-3/5 before:w-1 before:bg-green-500 before:rounded-r-md"
+            : ""
+        }`}
+      >
+        <item.icon
+          className={`h-5 w-5 ${
+            isActive
+              ? "text-green-600 dark:text-green-400"
+              : "text-gray-500 dark:text-gray-400 group-hover:text-green-600 dark:group-hover:text-green-400"
+          }`}
+        />
+      </span>
+      <span
+        className={`${
+          isActive
+            ? "text-gray-800 dark:text-gray-100 font-medium"
+            : "text-gray-600 dark:text-gray-300 "
+        } transition-all duration-200 whitespace-nowrap ${collapsed ? "hidden" : "block"}`}
+      >
+        {item.title}
+      </span>
+    </div>
+    {item.badge && !collapsed && (
+      <span className="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900/60 dark:text-green-300">
+        {item.badge}
+      </span>
+    )}
+  </div>
+);
+
 const AppSidebar = () => {
   const pathname = usePathname();
   const [approvalOpen, setApprovalOpen] = useState(false);
@@ -228,47 +272,7 @@ const AppSidebar = () => {
   const showBusinessUnitsSection = filteredBusinessUnitsItems.length > 0;
   const showBudgetAllocationSection = filteredBudgetAllocationItems.length > 0;
 
-  const MenuItemComponent = ({
-    item,
-    isActive,
-  }: {
-    item: MenuItem;
-    isActive: boolean;
-  }) => (
-    <div className="flex items-center justify-between w-full">
-      <div className="flex items-center gap-3">
-        <span
-          className={`relative ${
-            isActive
-              ? "before:absolute before:-left-4 before:top-1/2 before:-translate-y-1/2 before:h-3/5 before:w-1 before:bg-green-500 before:rounded-r-md"
-              : ""
-          }`}
-        >
-          <item.icon
-            className={`h-5 w-5 ${
-              isActive
-                ? "text-green-600 dark:text-green-400"
-                : "text-gray-500 dark:text-gray-400 group-hover:text-green-600 dark:group-hover:text-green-400"
-            }`}
-          />
-        </span>
-        <span
-          className={`${
-            isActive
-              ? "text-gray-800 dark:text-gray-100 font-medium"
-              : "text-gray-600 dark:text-gray-300 "
-          } transition-all duration-200 ${collapsed ? "hidden" : "block"}`}
-        >
-          {item.title}
-        </span>
-      </div>
-      {item.badge && !collapsed && (
-        <span className="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900/60 dark:text-green-300">
-          {item.badge}
-        </span>
-      )}
-    </div>
-  );
+
 
   const SectionHeader = ({ title }: { title: string }) => (
     <h3
@@ -347,44 +351,43 @@ const AppSidebar = () => {
                       {filteredDashboardItems.map((item, index) => {
                         const isActive = pathname === item.url;
                         return (
-                          <motion.div key={index} variants={itemVariants}>
-                            <SidebarMenuItem>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <SidebarMenuButton
-                                    asChild
-                                    className="w-full group"
-                                  >
-                                    <Link
-                                      href={item.url}
-                                      className={`flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 
-                                        ${
-                                          isActive
-                                            ? "bg-white dark:bg-gray-800 shadow-sm"
-                                            : "hover:bg-gray-100/50 dark:hover:bg-gray-800/60"
-                                        }`}
-                                    >
-                                      <MenuItemComponent
-                                        item={item}
-                                        isActive={isActive}
-                                      />
-                                    </Link>
-                                  </SidebarMenuButton>
-                                </TooltipTrigger>
-                                <TooltipContent
-                                  side="right"
-                                  className="bg-gray-800 text-gray-100 text-xs font-medium"
+                          <SidebarMenuItem key={index}>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <SidebarMenuButton
+                                  asChild
+                                  className="w-full group"
                                 >
-                                  {item.title}{" "}
-                                  {item.badge && (
-                                    <span className="ml-1 px-1.5 py-0.5 bg-green-600 rounded-sm text-white text-xs">
-                                      {item.badge}
-                                    </span>
-                                  )}
-                                </TooltipContent>
-                              </Tooltip>
-                            </SidebarMenuItem>
-                          </motion.div>
+                                  <Link
+                                    href={item.url}
+                                    className={`flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 
+                                      ${
+                                        isActive
+                                          ? "bg-white dark:bg-gray-800 shadow-sm"
+                                          : "hover:bg-gray-100/50 dark:hover:bg-gray-800/60"
+                                      }`}
+                                  >
+                                    <MenuItemComponent
+                                      item={item}
+                                      isActive={isActive}
+                                      collapsed={collapsed}
+                                    />
+                                  </Link>
+                                </SidebarMenuButton>
+                              </TooltipTrigger>
+                              <TooltipContent
+                                side="right"
+                                className="bg-gray-800 text-gray-100 text-xs font-medium"
+                              >
+                                {item.title}{" "}
+                                {item.badge && (
+                                  <span className="ml-1 px-1.5 py-0.5 bg-green-600 rounded-sm text-white text-xs">
+                                    {item.badge}
+                                  </span>
+                                )}
+                              </TooltipContent>
+                            </Tooltip>
+                          </SidebarMenuItem>
                         );
                       })}
                     </SidebarMenu>
@@ -463,46 +466,55 @@ const AppSidebar = () => {
                       </CollapsibleTrigger>
                       <CollapsibleContent
                         className={`mt-1 space-y-1 ${
-                          collapsed ? "pl-0" : "pl-6"
+                          collapsed ? "pl-0" : "pl-4"
                         }`}
                       >
-                        {filteredApprovalItems.map((item, index) => {
-                          const isActive = pathname === item.url;
-                          return (
-                            <motion.div key={index} variants={itemVariants}>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Link
-                                    href={item.url}
-                                    className={`flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 group
-                                      hover:bg-gray-100 dark:hover:bg-gray-800/60
-                                      ${
-                                        isActive
-                                          ? "bg-white dark:bg-gray-800 shadow-sm"
-                                          : ""
-                                      }`}
+                        <SidebarMenu className="space-y-1">
+                          {filteredApprovalItems.map((item, index) => {
+                            const isActive = pathname === item.url;
+
+                            return (
+                              <SidebarMenuItem key={index}>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <SidebarMenuButton
+                                      asChild
+                                      className="h-auto w-full group"
+                                    >
+                                      <Link
+                                        href={item.url}
+                                        className={`flex items-center justify-between w-full pl-3 pr-2 py-2.5 rounded-lg text-sm transition-all duration-200 group
+                                          hover:bg-gray-100 dark:hover:bg-gray-800/60
+                                          ${
+                                            isActive
+                                              ? "bg-white dark:bg-gray-800 shadow-sm"
+                                              : ""
+                                          }`}
+                                      >
+                                        <MenuItemComponent
+                                          item={item}
+                                          isActive={isActive}
+                                          collapsed={collapsed}
+                                        />
+                                      </Link>
+                                    </SidebarMenuButton>
+                                  </TooltipTrigger>
+                                  <TooltipContent
+                                    side="right"
+                                    className="bg-gray-800 text-gray-100 text-xs font-medium"
                                   >
-                                    <MenuItemComponent
-                                      item={item}
-                                      isActive={isActive}
-                                    />
-                                  </Link>
-                                </TooltipTrigger>
-                                <TooltipContent
-                                  side="right"
-                                  className="bg-gray-800 text-gray-100 text-xs font-medium"
-                                >
-                                  {item.title}{" "}
-                                  {item.badge && (
-                                    <span className="ml-1 px-1.5 py-0.5 bg-green-600 rounded-sm text-white text-xs">
-                                      {item.badge}
-                                    </span>
-                                  )}
-                                </TooltipContent>
-                              </Tooltip>
-                            </motion.div>
-                          );
-                        })}
+                                    {item.title}{" "}
+                                    {item.badge && (
+                                      <span className="ml-1 px-1.5 py-0.5 bg-green-600 rounded-sm text-white text-xs">
+                                        {item.badge}
+                                      </span>
+                                    )}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </SidebarMenuItem>
+                            );
+                          })}
+                        </SidebarMenu>
                       </CollapsibleContent>
                     </Collapsible>
                   </SidebarGroupContent>
@@ -533,44 +545,43 @@ const AppSidebar = () => {
                           {filteredCredentialsItems.map((item, index) => {
                             const isActive = pathname === item.url;
                             return (
-                              <motion.div key={index} variants={itemVariants}>
-                                <SidebarMenuItem>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <SidebarMenuButton
-                                        asChild
-                                        className="w-full group"
-                                      >
-                                        <Link
-                                          href={item.url}
-                                          className={`flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 
-                                            ${
-                                              isActive
-                                                ? "bg-white dark:bg-gray-800 shadow-sm"
-                                                : "hover:bg-gray-100/50 dark:hover:bg-gray-800/60"
-                                            }`}
-                                        >
-                                          <MenuItemComponent
-                                            item={item}
-                                            isActive={isActive}
-                                          />
-                                        </Link>
-                                      </SidebarMenuButton>
-                                    </TooltipTrigger>
-                                    <TooltipContent
-                                      side="right"
-                                      className="bg-gray-800 text-gray-100 text-xs font-medium"
+                              <SidebarMenuItem key={index}>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <SidebarMenuButton
+                                      asChild
+                                      className="w-full group"
                                     >
-                                      {item.title}{" "}
-                                      {item.badge && (
-                                        <span className="ml-1 px-1.5 py-0.5 bg-green-600 rounded-sm text-white text-xs">
-                                          {item.badge}
-                                        </span>
-                                      )}
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </SidebarMenuItem>
-                              </motion.div>
+                                      <Link
+                                        href={item.url}
+                                        className={`flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 
+                                          ${
+                                            isActive
+                                              ? "bg-white dark:bg-gray-800 shadow-sm"
+                                              : "hover:bg-gray-100/50 dark:hover:bg-gray-800/60"
+                                          }`}
+                                      >
+                                        <MenuItemComponent
+                                          item={item}
+                                          isActive={isActive}
+                                          collapsed={collapsed}
+                                        />
+                                      </Link>
+                                    </SidebarMenuButton>
+                                  </TooltipTrigger>
+                                  <TooltipContent
+                                    side="right"
+                                    className="bg-gray-800 text-gray-100 text-xs font-medium"
+                                  >
+                                    {item.title}{" "}
+                                    {item.badge && (
+                                      <span className="ml-1 px-1.5 py-0.5 bg-green-600 rounded-sm text-white text-xs">
+                                        {item.badge}
+                                      </span>
+                                    )}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </SidebarMenuItem>
                             );
                           })}
                         </SidebarMenu>
@@ -600,39 +611,38 @@ const AppSidebar = () => {
                           {filteredBusinessUnitsItems.map((item, index) => {
                             const isActive = pathname === item.url;
                             return (
-                              <motion.div key={index} variants={itemVariants}>
-                                <SidebarMenuItem>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <SidebarMenuButton
-                                        asChild
-                                        className="w-full group"
-                                      >
-                                        <Link
-                                          href={item.url}
-                                          className={`flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 
-                                            ${
-                                              isActive
-                                                ? "bg-white dark:bg-gray-800 shadow-sm"
-                                                : "hover:bg-gray-100/50 dark:hover:bg-gray-800/60"
-                                            }`}
-                                        >
-                                          <MenuItemComponent
-                                            item={item}
-                                            isActive={isActive}
-                                          />
-                                        </Link>
-                                      </SidebarMenuButton>
-                                    </TooltipTrigger>
-                                    <TooltipContent
-                                      side="right"
-                                      className="bg-gray-800 text-gray-100 text-xs font-medium"
+                              <SidebarMenuItem key={index}>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <SidebarMenuButton
+                                      asChild
+                                      className="w-full group"
                                     >
-                                      {item.title}
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </SidebarMenuItem>
-                              </motion.div>
+                                      <Link
+                                        href={item.url}
+                                        className={`flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 
+                                          ${
+                                            isActive
+                                              ? "bg-white dark:bg-gray-800 shadow-sm"
+                                              : "hover:bg-gray-100/50 dark:hover:bg-gray-800/60"
+                                          }`}
+                                      >
+                                        <MenuItemComponent
+                                          item={item}
+                                          isActive={isActive}
+                                          collapsed={collapsed}
+                                        />
+                                      </Link>
+                                    </SidebarMenuButton>
+                                  </TooltipTrigger>
+                                  <TooltipContent
+                                    side="right"
+                                    className="bg-gray-800 text-gray-100 text-xs font-medium"
+                                  >
+                                    {item.title}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </SidebarMenuItem>
                             );
                           })}
                         </SidebarMenu>
@@ -662,39 +672,38 @@ const AppSidebar = () => {
                           {filteredBudgetAllocationItems.map((item, index) => {
                             const isActive = pathname === item.url;
                             return (
-                              <motion.div key={index} variants={itemVariants}>
-                                <SidebarMenuItem>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <SidebarMenuButton
-                                        asChild
-                                        className="w-full group"
-                                      >
-                                        <Link
-                                          href={item.url}
-                                          className={`flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 
-                                            ${
-                                              isActive
-                                                ? "bg-white dark:bg-gray-800 shadow-sm"
-                                                : "hover:bg-gray-100/50 dark:hover:bg-gray-800/60"
-                                            }`}
-                                        >
-                                          <MenuItemComponent
-                                            item={item}
-                                            isActive={isActive}
-                                          />
-                                        </Link>
-                                      </SidebarMenuButton>
-                                    </TooltipTrigger>
-                                    <TooltipContent
-                                      side="right"
-                                      className="bg-gray-800 text-gray-100 text-xs font-medium"
+                              <SidebarMenuItem key={index}>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <SidebarMenuButton
+                                      asChild
+                                      className="w-full group"
                                     >
-                                      {item.fullForm || item.title}
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </SidebarMenuItem>
-                              </motion.div>
+                                      <Link
+                                        href={item.url}
+                                        className={`flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm transition-all duration-200 
+                                          ${
+                                            isActive
+                                              ? "bg-white dark:bg-gray-800 shadow-sm"
+                                              : "hover:bg-gray-100/50 dark:hover:bg-gray-800/60"
+                                          }`}
+                                      >
+                                        <MenuItemComponent
+                                          item={item}
+                                          isActive={isActive}
+                                          collapsed={collapsed}
+                                        />
+                                      </Link>
+                                    </SidebarMenuButton>
+                                  </TooltipTrigger>
+                                  <TooltipContent
+                                    side="right"
+                                    className="bg-gray-800 text-gray-100 text-xs font-medium"
+                                  >
+                                    {item.fullForm || item.title}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </SidebarMenuItem>
                             );
                           })}
                         </SidebarMenu>
